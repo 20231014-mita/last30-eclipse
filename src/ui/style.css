@@ -63,3 +63,29 @@ button:disabled{opacity:.35;cursor:default}
 #dialog .survey fieldset{border:1px solid #444;display:grid;gap:.25em;padding:.4em .6em}
 #dialog .survey input[type=text],#dialog .survey input:not([type]),#dialog .survey textarea{width:100%;box-sizing:border-box;font:inherit;background:#111;color:inherit;border:1px solid #555}
 #dialog .survey .note{font-size:12px;color:var(--silver)}
+/* 本編 */
+#mini{position:fixed;left:50%;top:calc(max(env(safe-area-inset-top),8px) + 64px);transform:translateX(-50%);width:min(680px,96vw);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:3;pointer-events:none}
+#mini canvas{border:1px solid var(--silver);border-radius:3px}
+#miniInfo{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:15px;background:#000a;padding:4px 12px;border-radius:3px}
+#miniInfo:empty{display:none}
+#miniUi{width:100%;pointer-events:auto;display:flex;flex-direction:column;gap:8px;align-items:center;max-height:calc(100vh - 220px);overflow:auto}
+#miniUi:empty{display:none}
+#miniUi .prompt{margin:0;font-weight:700;background:#000a;padding:4px 12px}
+#miniUi p{margin:0;background:#000a;padding:4px 12px;white-space:pre-wrap}
+#miniUi .glyph{background:#f1f1f3;border-radius:3px;padding:4px;line-height:0}
+#miniUi .grid{display:grid;gap:6px;width:100%}
+#miniUi .grid button{padding:.5em .4em;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px}
+#miniUi .grid button svg{background:#f1f1f3;border-radius:2px;max-width:100%;height:auto}
+#miniUi .grid button small{font-size:11px;color:var(--silver)}
+#miniUi .ring{grid-template-columns:repeat(3,1fr);max-width:420px}
+#dialog h3{margin:.4em 0 0;font-size:16px;color:var(--silver)}
+#dialog .opts.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+#dialog .opts.cols button{padding:.5em;font-size:14px}
+#dialog .stats th,#dialog .stats td{text-align:center;font-size:12px;padding:2px}
+#dialog .roster{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+#dialog .roster .me,#dialog .roster span.me{color:var(--crimson);font-weight:700}
+#dialog .roster .cut{opacity:.45}
+#dialog .exstat{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;border:1px solid #fff3;padding:6px 10px}
+#dialog .log{border-left:3px solid var(--crimson);padding-left:10px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:#ddd}
+#dialog .log b{color:var(--silver);margin-right:.5em}
+#dialog .note{font-size:13px;color:var(--silver)}

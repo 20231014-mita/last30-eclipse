@@ -51,7 +51,7 @@ describe('R13 1,000周（seed 4100〜5099）', () => {
       while (!g2.done && g2.s.tick < stopAt && n++ < 1e6) { if (g2.awaiting) b2.choose(g2); else { b2.act(g2); g2.step() } }
       const saved = g2.snapshot()
       const botState = JSON.stringify({ r: b2.r.s, planned: [...b2.planned], target: b2.target })
-      const g3 = loadSave(saved, seed % 10 === 0) // 再生照合は10周に1回（全体の所要時間のため）
+      const g3 = loadSave(saved, seed % 10 === 0) as Game // 再生照合は10周に1回（全体の所要時間のため）
       const b3 = new Bot(seed, { out: 'spectate' }); const bs = JSON.parse(botState); b3.r.s = bs.r; b3.planned = new Set(bs.planned); b3.target = bs.target
       b3.play(g3)
       expect(digest(g3), 'restore seed ' + seed).toBe(digest(g))

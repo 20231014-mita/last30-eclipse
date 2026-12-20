@@ -1,12 +1,15 @@
 import * as THREE from 'three'
 import { Game } from '../core/game'
 import { PLAYER } from '../core/data'
+import type { FullGame } from '../full/game'
+
+type G = Game | FullGame
 
 // 配色: 白黒・深紅・シルバー（S01〜S04 自作形状・自作マテリアル。外部素材なし）
 export const C = { black: 0x0d0d11, ink: 0x1a1b22, white: 0xf1f1f3, crimson: 0xb3123a, silver: 0xa7abb3, dark: 0x2a2c34, go: 0x6fd6c4 }
-const OWNER = [C.crimson, C.white, C.silver, 0x4a4d57] // L30の4人（色＋番号表示で識別）
+export const OWNER = [C.crimson, C.white, C.silver, 0x4a4d57, C.go] // L30の4〜5人（色＋番号表示で識別）
 
-type Mode = 'dorm' | 'L36' | 'L33' | 'L30' | 'bench'
+type Mode = 'dorm' | 'L36' | 'L33' | 'L30' | 'L31' | 'hall' | 'bench'
 
 class Figure {
   g = new THREE.Group(); body = new THREE.Group()
@@ -85,7 +88,7 @@ export class World {
   }
   private fig(id: string, num: number) { let f = this.figs.get(id); if (!f) { f = new Figure(num, id === PLAYER); this.figs.set(id, f); this.root.add(f.g) } return f }
 
-  setMode(mode: Mode, g?: Game) {
+  setMode(mode: Mode, g?: G) {
     if (this.mode === mode) return
     this.clear(); this.mode = mode
     const s = this.scene
@@ -156,11 +159,31 @@ export class World {
       }
       this.cam.position.set(7, 15, -6.5); this.cam.lookAt(7, 0, 7.5)
     }
+    if (mode === 'hall') {
+      // 本編の競技場（2D表示の背景）。白い壁と深紅の帯、参加者が並ぶ
+      s.background = new THREE.Color(C.ink); s.fog = new THREE.Fog(C.ink, 18, 50)
+      this.mesh(new THREE.BoxGeometry(30, 0.1, 20), C.dark).position.set(0, -0.05, 0)
+      this.mesh(new THREE.BoxGeometry(30, 9, 0.2), C.white).position.set(0, 4.5, -9)
+      this.mesh(new THREE.BoxGeometry(30, 0.4, 0.25), C.crimson).position.set(0, 7.2, -8.85)
+      for (let i = 0; i < 5; i++) this.mesh(new THREE.BoxGeometry(4, 0.05, 0.8), C.white, { emissive: 0xffffff, emissiveIntensity: 0.6 }).position.set((i - 2) * 6, 8.9, -2)
+      this.cam.position.set(0, 3.2, 9); this.cam.lookAt(0, 1.6, -4)
+    }
+    if (mode === 'L31') {
+      // 記録の輪: 8区画の円形台（D03）
+      s.background = new THREE.Color(C.black); s.fog = null
+      this.mesh(new THREE.CylinderGeometry(6.2, 6.2, 0.2, 64), C.ink).position.set(7, -0.15, 7)
+      for (let k = 0; k < 8; k++) {
+        const P = [[0, 4], [2.8, 2.8], [4, 0], [2.8, -2.8], [0, -4], [-2.8, -2.8], [-4, 0], [-2.8, 2.8]][k]
+        const t = this.mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.25, 32), C.dark); t.position.set(7 + P[0], 0, 7 + P[1]); this.tiles.push(t)
+      }
+      this.mesh(new THREE.CylinderGeometry(0.6, 0.6, 3, 24), C.crimson, { emissive: C.crimson, emissiveIntensity: 0.4 }).position.set(7, 1.5, 7)
+      this.cam.position.set(7, 13, -4.5); this.cam.lookAt(7, 0, 7.5)
+    }
     if (g) this.update(g, 0)
   }
 
   /** 状態の描画。core の値は読むだけ。 */
-  update(g: Game, dt: number) {
+  update(g: G, dt: number) {
     this.t += dt
     const st = g.stage
     const facing = 0
@@ -168,7 +191,8 @@ export class World {
       const ids = g.order()
       ids.forEach((id, k) => {
         const f = this.fig(id, g.numOf(id))
-        const p = new THREE.Vector3((k - (ids.length - 1) / 2) * 1.05, 0, -1.2 - (k % 2) * 0.5)
+        const row = ids.length > 11 ? Math.floor(k / 10) : 0, col = ids.length > 11 ? k % 10 : k, cols = ids.length > 11 ? Math.min(10, ids.length) : ids.length
+        const p = new THREE.Vector3((col - (cols - 1) / 2) * 1.05, 0, -1.2 - (ids.length > 11 ? row * 1.1 : (k % 2) * 0.5))
         f.pose(p, Math.atan2(this.cam.position.x - p.x, this.cam.position.z - p.z), 'idle', dt)
       })
       for (const [id, f] of this.figs) if (!g.actor(id).alive) f.pose(f.last, 0, 'out', dt)
@@ -210,7 +234,7 @@ export class World {
     }
     if (this.mode === 'L30' && st?.id === 'L30') {
       const ids = g.order(false).filter(id => st.actors[id])
-      const colorOf = new Map(g.order(false).filter(id => st.actors[id]).sort((a, b) => g.numOf(a) - g.numOf(b)).map((id, k) => [id, OWNER[k % 4]]))
+      const colorOf = new Map(g.order(false).filter(id => st.actors[id]).sort((a, b) => g.numOf(a) - g.numOf(b)).map((id, k) => [id, OWNER[k % OWNER.length]]))
       st.grid.forEach((o: string | null, c: number) => {
         const m = this.tiles[c].material as THREE.MeshStandardMaterial
         m.color.setHex(o ? colorOf.get(o)! : C.dark)
@@ -221,8 +245,26 @@ export class World {
         f.pose(new THREE.Vector3(a.x / 1000, 0.05, a.z / 1000), dir, g.actor(id).alive ? 'idle' : 'out', dt)
       }
     }
+    if (this.mode === 'hall' && st) {
+      const ids: string[] = (st.ids ?? g.order()).filter((id: string) => g.actor(id).alive)
+      ids.forEach((id, k) => {
+        const f = this.fig(id, g.numOf(id)), row = Math.floor(k / 10), col = k % 10
+        const p = new THREE.Vector3((col - 4.5) * 1.3, 0, -2 - row * 1.6)
+        f.pose(p, Math.atan2(this.cam.position.x - p.x, this.cam.position.z - p.z), 'idle', dt)
+      })
+      for (const [id, f] of this.figs) if (!g.actor(id).alive) f.pose(f.last, 0, 'out', dt)
+    }
+    if (this.mode === 'L31' && st?.id === 'L31') {
+      const me = st.at[PLAYER], dest = st.dest?.[PLAYER]
+      this.tiles.forEach((t, k) => (t.material as THREE.MeshStandardMaterial).color.setHex(k === dest ? C.go : k === me && g.actor(PLAYER).alive ? C.crimson : C.dark))
+      const ids = g.order(false).filter(id => st.actors[id]), slot: Record<number, number> = {}
+      for (const id of ids) {
+        const a = st.actors[id], f = this.fig(id, g.numOf(id)), j = (slot[st.at[id]] = (slot[st.at[id]] ?? 0) + 1) - 1
+        f.pose(new THREE.Vector3(a.x / 1000 + (j % 2 ? 0.5 : -0.5) * (j ? 1 : 0), 0.13, a.z / 1000 + Math.floor(j / 2) * 0.5), Math.PI, g.actor(id).alive ? 'idle' : 'out', dt)
+      }
+    }
   }
-  leader(g: Game) { const st = g.stage; const ids = g.order().filter(i => st.actors[i]); ids.sort((a, b) => st.actors[b].z - st.actors[a].z); return st.actors[ids[0]] }
+  leader(g: G) { const st = g.stage; const ids = g.order().filter(i => st.actors[i]); ids.sort((a, b) => st.actors[b].z - st.actors[a].z); return st.actors[ids[0]] }
   render() { this.renderer.render(this.scene, this.cam) }
 
   /** R14〜R16 用の負荷計測（デバッグビルドのみ）。N人を走らせ平均FPSと下位1%を返す。 */

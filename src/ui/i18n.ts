@@ -128,7 +128,7 @@ export function stageTitle(lang: Lang, id: string) {
 }
 export function nameOf(lang: Lang, id: string): string {
   if (id === PLAYER) return tr(lang).you
-  return lang === 'ja' ? PARTICIPANTS[id]?.name ?? id : NAME_EN[id] ?? id
+  return lang === 'ja' ? PARTICIPANTS[id]?.name ?? id : NAME_EN[id] ?? PARTICIPANTS[id]?.name ?? id // P011以降の英名は未定義のため原名（F12）
 }
 export function label(lang: Lang, id: string, num: number) { return `${String(num).padStart(3, '0')} ${nameOf(lang, id)}` }
 export function lineText(lang: Lang, speaker: string, when: string) { return LINES[lang].find(l => l.speaker === speaker && l.when === when)?.text ?? '' }

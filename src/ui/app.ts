@@ -6,6 +6,8 @@ import { BenchRow, Store } from '../storage/store'
 import { World } from '../view/world'
 import { Input } from './input'
 import { Lang, label, lineText, nameOf, stageTitle, tr } from './i18n'
+import { FullGame } from '../full/game'
+import { FullUI, ft } from './full'
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
@@ -25,19 +27,25 @@ export class App {
   sel: string | boolean | null = null
   last = performance.now()
   debug: any = {}
+  fu!: FullUI
   touchUI = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0
 
   constructor(public store: Store) {
     this.world = new World($('world'))
     this.input = new Input($('stickZone'), $('stickKnob'), $('actBtn'))
-    this.input.onDir = d => this.g && this.g.push({ type: 'move', dir: d, ms: this.inputMs() })
-    this.input.onPress = () => { if (this.g && !this.g.awaiting && !this.paused) this.g.push({ type: 'press', ms: this.inputMs() }) }
-    this.input.onPause = () => { if (this.g && $('title').hidden) this.togglePause() }
-    this.input.onFF = () => this.toggleFF()
-    $('pauseBtn').onclick = () => this.togglePause()
-    $('ffBtn').onclick = () => this.toggleFF()
-    document.addEventListener('visibilitychange', () => { if (document.hidden && this.g && !this.g.done) { this.pause(true); void this.save() } })
-    addEventListener('pagehide', () => { if (this.g) void this.save() })
+    this.fu = new FullUI(this)
+    this.input.onDir = d => { if (this.fu.f) return this.fu.onDir(d); if (this.g) this.g.push({ type: 'move', dir: d, ms: this.inputMs() }) }
+    this.input.onPress = () => { if (this.fu.f) return this.fu.onPress(); if (this.g && !this.g.awaiting && !this.paused) this.g.push({ type: 'press', ms: this.inputMs() }) }
+    this.input.onPause = () => { if (this.fu.f) { if ($('title').hidden) this.fu.togglePause(); return } if (this.g && $('title').hidden) this.togglePause() }
+    this.input.onFF = () => (this.fu.f ? this.fu.toggleFF() : this.toggleFF())
+    $('pauseBtn').onclick = () => (this.fu.f ? this.fu.togglePause() : this.togglePause())
+    $('ffBtn').onclick = () => (this.fu.f ? this.fu.toggleFF() : this.toggleFF())
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) return
+      if (this.fu.f && !this.fu.f.done) { if (!this.fu.paused) this.fu.pause(true); void this.save() }
+      else if (this.g && !this.g.done) { this.pause(true); void this.save() }
+    })
+    addEventListener('pagehide', () => { if (this.g || this.fu.f) void this.save() })
     $('fileIn').onchange = async e => {
       const f = (e.target as HTMLInputElement).files?.[0]; (e.target as HTMLInputElement).value = ''
       if (!f) return
@@ -58,29 +66,39 @@ export class App {
 
   // ───────────── タイトル ─────────────
   async showTitle() {
-    this.g = null; this.paused = false
+    this.g = null; this.paused = false; this.fu.stop()
     $('hud').hidden = true; $('touch').hidden = true; $('topbar').hidden = true; $('dialog').hidden = true; $('cover').hidden = true
     this.world.setMode('dorm')
-    const t = this.t, hist = await this.store.history(), has = await this.store.hasSave(), surveys = await this.store.surveys()
+    const t = this.t, F = ft(this.lang), hist = await this.store.history(), has = await this.store.hasSave(), surveys = await this.store.surveys()
+    const mHist = await this.store.history('main'), mHas = await this.store.hasSave('main')
+    const mCounts: Record<string, number> = {}
+    for (const h of mHist) mCounts[h.result] = (mCounts[h.result] ?? 0) + 1
     const resc = hist.filter(h => typeof h.rescue === 'boolean'), benches = __DEBUG__ ? await this.store.benches() : []
     const el = $('title'); el.hidden = false
     const counts: Record<string, number> = {}
     for (const h of hist) counts[h.result] = (counts[h.result] ?? 0) + 1
-    el.innerHTML = `<h1>LAST 30 <b>/</b> ECLIPSE</h1><div class="sub">${esc(t.subtitle)}</div>
+    el.innerHTML = `<h1>LAST 30 <b>/</b> ECLIPSE</h1><div class="sub">${esc(F.sub)}</div>
       <div class="menu">
-        <button class="primary" id="tNew">${t.newGame}</button>
-        <button id="tCont" ${has ? '' : 'disabled'}>${t.continue}</button>
+        <button class="primary" id="mNew">${F.mainNew}</button>
+        <button id="mCont" ${mHas ? '' : 'disabled'}>${F.mainCont}</button>
+        <button id="mCodex">${F.codex}</button>
+        <button id="tNew">${F.pilotNew}</button>
+        <button id="tCont" ${has ? '' : 'disabled'}>${F.pilotCont}</button>
         <button id="tExp">${t.exportBk}</button>
         <button id="tImp">${t.importBk}</button>
         <button id="tLang">${t.lang}</button>
         <button id="tWipe">${t.wipe}</button>
+        <button id="mWipe">${F.wipeMain}</button>
       </div>
+      <div class="hist">${F.mainHist}：${mHist.length ? Object.entries(mCounts).map(([k, v]) => `${k}×${v}`).join('　') : t.noHistory}</div>
       <div class="hist">${t.history}：${hist.length ? Object.entries(counts).map(([k, v]) => `${k}×${v}`).join('　') : t.noHistory}${resc.length ? `<br>${t.rescueRate(resc.filter(h => h.rescue).length, resc.length)}` : ''}${surveys.length ? `　${t.surveyCount(surveys.length)}` : ''}</div>
       ${__DEBUG__ ? `<div class="dbg">DEBUG BUILD（製品ビルドには含まれない）
         <label>seed <input id="dSeed" type="number" value="${PILOT.seed}"></label>
         <label><input type="checkbox" id="dTop"> playerTop（全競技首位）</label>
         <label><input type="checkbox" id="dNoProp"> noProposal（中止提案無効）</label>
         <label><input type="checkbox" id="dVote"> forceVote 恐怖100・信頼80（M08）</label>
+        <label>本編の競技順（例 L36,L06,L33,L21,L25,L30）<input id="dSched" placeholder="空欄で抽選"></label>
+        <label><input type="checkbox" id="dAuto"> autoPlayer（本人もCPU式・本編）</label>
         <label>端末名 <input id="dDev" placeholder="例 iPhone 13 / iPad Air / PC Chrome"></label>
         <div><button id="dBAll">FPS計測 11人→30人（各60秒）</button> <button id="dB11">11人のみ</button> <button id="dB30">30人のみ</button></div><div id="dOut"></div>
         <table class="bench">${benches.slice(-8).map(b => `<tr><td>${esc(b.device || '-')}</td><td>${b.n}人</td><td>平均${b.avg.toFixed(1)}</td><td>下位1%${b.low1.toFixed(1)}</td><td>${b.w}×${b.h}@${b.dpr}</td></tr>`).join('')}</table></div>` : ''}`
@@ -90,6 +108,10 @@ export class App {
     $('tImp').onclick = () => $('fileIn').click()
     $('tLang').onclick = async () => { this.lang = this.lang === 'ja' ? 'en' : 'ja'; document.documentElement.lang = this.lang; await this.store.setLang(this.lang); void this.showTitle() }
     $('tWipe').onclick = () => this.confirmWipe()
+    $('mNew').onclick = () => this.newMain()
+    $('mCont').onclick = () => this.continueMain()
+    $('mCodex').onclick = () => this.fu.openCodex()
+    $('mWipe').onclick = () => this.confirmWipe(true)
     if (__DEBUG__) {
       const dev = $('dDev') as HTMLInputElement
       dev.value = localStorage.getItem('last30-bench-device') ?? ''
@@ -128,17 +150,17 @@ export class App {
     }
     $('sSkip').onclick = () => leave()
   }
-  confirmWipe() {
+  confirmWipe(main = false) {
     const t = this.t
-    this.openDialog(`<p>${esc(t.wipeConfirm)}</p><div class="opts"><button id="wNo">${t.cancel}</button><button id="wYes" class="primary">${t.wipeBtn}</button></div>`)
+    this.openDialog(`<p>${esc(main ? ft(this.lang).wipeMainQ : t.wipeConfirm)}</p><div class="opts"><button id="wNo">${t.cancel}</button><button id="wYes" class="primary">${t.wipeBtn}</button></div>`)
     $('wNo').onclick = () => { $('dialog').hidden = true }
-    $('wYes').onclick = async () => { await this.store.wipe(); $('dialog').hidden = true; void this.showTitle() }
+    $('wYes').onclick = async () => { await (main ? this.store.wipeMain() : this.store.wipe()); $('dialog').hidden = true; void this.showTitle() }
   }
   async exportBackup() {
     const text = await this.store.exportAll()
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
-    a.download = `LAST30-ECLIPSE-pilot-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `LAST30-ECLIPSE-${new Date().toISOString().slice(0, 10)}.json`
     document.body.appendChild(a); a.click(); a.remove()
     setTimeout(() => URL.revokeObjectURL(a.href), 3000)
     this.toast(this.t.exported)
@@ -157,8 +179,29 @@ export class App {
     const r = await this.store.loadGame()
     if (!r.game) { this.toast(this.t.loadFail); return }
     if (r.source === 'previous') this.toast(this.t.loadedPrev)
-    this.start(r.game)
+    this.start(r.game as Game)
     if (!r.game.awaiting && !r.game.done) this.pause(true) // 復帰直後は停止して盤面を覆う
+  }
+  /** 本編の開始。乱数の種は端末の乱数から決めて状態に保存する（F40）。 */
+  async newMain() {
+    let seed = Math.floor(Math.random() * 2 ** 31), debug: any
+    if (__DEBUG__ && $('dSeed')) {
+      seed = Number(($('dSeed') as HTMLInputElement).value) || seed
+      const sched = ($('dSched') as HTMLInputElement).value.split(/[\s,]+/).filter(Boolean)
+      debug = { playerTop: ($('dTop') as HTMLInputElement).checked, noProposal: ($('dNoProp') as HTMLInputElement).checked, forceVote: ($('dVote') as HTMLInputElement).checked ? { fear: 100, trust: 80 } : undefined, autoPlayer: ($('dAuto') as HTMLInputElement).checked, schedule: sched.length === 6 ? sched : undefined }
+    }
+    const f = FullGame.create(seed, 'm' + Date.now().toString(36), { unlocks: await this.store.unlocks(), debug })
+    this.g = null; $('dialog').hidden = true
+    this.fu.start(f)
+    await this.save()
+  }
+  async continueMain() {
+    const r = await this.store.loadGame('main')
+    if (!r.game || !(r.game instanceof FullGame)) { this.toast(this.t.loadFail); return }
+    if (r.source === 'previous') this.toast(this.t.loadedPrev)
+    this.g = null
+    this.fu.start(r.game)
+    if (!r.game.awaiting && !r.game.done) this.fu.pause(true)
   }
   start(g: Game) {
     this.g = g; this.evSeen = g.s.events.length; this.subs = []; this.ff = false; this.driver.speed = 1; this.paused = false
@@ -170,7 +213,7 @@ export class App {
   private saving: Promise<void> = Promise.resolve()
   /** 保存は直列化（並行書込で前の版の退避と読み返し確認が競合しないように） */
   save(): Promise<void> {
-    const g = this.g
+    const g = this.fu.f ?? this.g
     if (!g) return this.saving
     this.saving = this.saving.then(() => this.store.saveGame(g)).catch(() => this.toast(this.t.saveError))
     return this.saving
@@ -196,6 +239,12 @@ export class App {
   // ───────────── メインループ ─────────────
   frame(now: number) {
     const dt = Math.min(0.1, (now - this.last) / 1000); this.last = now
+    if (this.fu.f) {
+      this.fu.frame(dt)
+      this.world.render()
+      requestAnimationFrame(t => this.frame(t))
+      return
+    }
     const g = this.g
     if (g && !this.paused) {
       if (this.ff && !this.canFF()) this.ff = false

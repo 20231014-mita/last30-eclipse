@@ -1,4 +1,7 @@
 import { Game, State, STEP } from './game'
+import { FullGame } from '../full/game'
+
+export type AnyGame = Game | FullGame
 
 const REQUIRED = ['version', 'run', 'tick', 'rng', 'phase', 'scene', 'actors', 'inputs', 'choices', 'votes', 'events', 'rescueRemaining'] as const
 export const SAVE_VERSION = 1
@@ -37,15 +40,16 @@ export function parseSave(text: string): State {
 }
 
 /** 同じseedから入力ログを再生し、確定ログ（events）と時刻が一致するか照合。脱落の取り消し・改ざんを検出する。 */
-export function replay(s: State): Game {
-  const g = Game.create(s.scene.seed, s.run, s.scene.debug)
+export function replay(s: State): AnyGame {
+  const sc = s.scene as any
+  const g: any = sc.mode === 'main' ? FullGame.create(sc.seed, s.run, { unlocks: sc.unlocks, debug: sc.debug }) : Game.create(sc.seed, s.run, sc.debug)
   for (const inp of s.scene.log) {
     if (inp.type === 'choice') {
       g.runUntilAwait()
       if (!g.choose(inp.key!, inp.value!)) throw new SaveError('replay', 'choice rejected ' + inp.key)
     } else {
       while (!g.awaiting && !g.done && g.ms + STEP <= inp.ms) if (!g.step()) break
-      g.push({ type: inp.type, dir: inp.dir, ms: inp.ms, who: inp.who })
+      g.push({ type: inp.type, dir: inp.dir, ms: inp.ms, who: inp.who, value: inp.value })
     }
   }
   while (g.s.tick < s.tick && !g.awaiting && !g.done) if (!g.step()) break
@@ -56,8 +60,8 @@ export function verifyReplay(s: State): boolean {
   return g.s.tick === s.tick && JSON.stringify(g.s.events) === JSON.stringify(s.events) && g.s.rng === s.rng
 }
 
-export function loadSave(text: string, checkReplay = true): Game {
+export function loadSave(text: string, checkReplay = true): AnyGame {
   const s = parseSave(text)
   if (checkReplay && !verifyReplay(s)) throw new SaveError('replay', 'replay mismatch')
-  return new Game(s)
+  return (s.scene as any).mode === 'main' ? new FullGame(s as any) : new Game(s)
 }

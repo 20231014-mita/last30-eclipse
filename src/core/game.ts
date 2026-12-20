@@ -18,7 +18,7 @@ export interface Actor {
   id: string; num: number; alive: boolean; fear: number; fearLog: string[]
   trust: Record<string, number>; out?: { stage: string; rank: number }
 }
-export interface Inp { ms: number; who: string; seq: number; type: 'move' | 'press' | 'choice'; dir?: number; key?: string; value?: string | boolean }
+export interface Inp { ms: number; who: string; seq: number; type: 'move' | 'press' | 'choice' | 'pick'; dir?: number; key?: string; value?: string | boolean }
 export interface Ev { tick: number; type: string; [k: string]: unknown }
 export interface State {
   version: 1; run: string; tick: number; rng: number; phase: string

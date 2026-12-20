@@ -43,7 +43,7 @@ describe('09 保存・中断再開', () => {
       const a = fresh(4200); new Bot(9, { out: 'spectate' }).play(a)
       const b = fresh(4200); const bot = new Bot(9, { out: 'spectate' })
       while (!b.done && b.s.tick < stop) { if (b.awaiting) bot.choose(b); else { bot.act(b); b.step() } }
-      const c = loadSave(b.snapshot())
+      const c = loadSave(b.snapshot()) as Game
       const bot2 = Object.assign(new Bot(9, { out: 'spectate' }), { r: Object.assign(Object.create(Object.getPrototypeOf(bot.r)), bot.r), planned: new Set(bot.planned), target: bot.target })
       bot2.play(c)
       expect(JSON.stringify(c.s.events)).toBe(JSON.stringify(a.s.events))
