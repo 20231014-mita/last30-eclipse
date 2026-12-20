@@ -1,0 +1,51 @@
+{
+ "runs": 1000,
+ "outcome": {
+  "OUT": 920,
+  "M08": 74,
+  "M01": 5,
+  "M04": 1
+ },
+ "spectateEnd": {
+  "M08": 67,
+  "winner": 853
+ },
+ "started": [
+  11000,
+  8000,
+  3436
+ ],
+ "eliminated": [
+  3000,
+  4000,
+  2577
+ ],
+ "l36Finishers": {
+  "mean": 1.81,
+  "min": 0,
+  "max": 7
+ },
+ "violations": 9168,
+ "rescue": {
+  "offered": 1000,
+  "chosen": 490
+ },
+ "votesHeld": 871,
+ "votePassed": 141,
+ "extra": 74,
+ "restoreChecked": 1000,
+ "maxTicks": 57000,
+ "predictedRescueTrue": 0,
+ "dropRatePct": [
+  27.3,
+  50,
+  75
+ ],
+ "expectedDropPct": [
+  27.3,
+  50,
+  75
+ ],
+ "playerId": "PLAYER",
+ "note": "主人公は自動模擬（技能55・選択は乱数）。実プレイヤーの勝率や結末出現率ではない。"
+}
