@@ -2,7 +2,7 @@
  "pcL36": {
   "phase": "L36.result",
   "aw": "ack",
-  "ms": 172120,
+  "ms": 172210,
   "done": false,
   "z": 150000,
   "alive": true,
@@ -11,6 +11,8 @@
  },
  "pcErrors": [],
  "pcExternalRequests": [],
- "ok": false,
- "error": "Error: timeout  {\"phase\":\"L30.result\",\"aw\":\"ack\",\"ms\":135000,\"done\":false,\"z\":null,\"alive\":true,\"rescue\":0,\"paused\":false}\n    at until (/home/user/last30-eclipse/tests/e2e/play.cjs:23:171)\n    at async /home/user/last30-eclipse/tests/e2e/play.cjs:119:7"
+ "offlineNewRequests": [],
+ "titleHistory": "試作の記録：M04×1　M08×1",
+ "mobileErrors": [],
+ "ok": true
 }

@@ -104,7 +104,7 @@ export class World {
       }
       const door = this.mesh(new THREE.BoxGeometry(0.1, 2.4, 1.4), C.crimson); door.position.set(11.85, 1.2, 0)
       this.mesh(new THREE.BoxGeometry(0.5, 0.15, 0.1), C.black).position.set(-11.85, 1.3, 2) // 投函口
-      this.cam.position.set(0, 2.6, 4.2); this.cam.lookAt(0, 1.2, -2)
+      this.cam.position.set(0, 1.7, 4.6); this.cam.lookAt(0, 2.3, -3)
     }
     if (mode === 'L36' || mode === 'bench') {
       // 人工の空（帯状のグラデーション）・独自の巨大時計と機械式審判・巡回ドローン（D01）
@@ -168,8 +168,7 @@ export class World {
       const ids = g.order()
       ids.forEach((id, k) => {
         const f = this.fig(id, g.numOf(id))
-        const a = (k - (ids.length - 1) / 2) * 0.15
-        const p = new THREE.Vector3(Math.sin(a) * 6.5, 0, -Math.cos(a) * 6.5 + 3.2)
+        const p = new THREE.Vector3((k - (ids.length - 1) / 2) * 1.05, 0, -1.2 - (k % 2) * 0.5)
         f.pose(p, Math.atan2(this.cam.position.x - p.x, this.cam.position.z - p.z), 'idle', dt)
       })
       for (const [id, f] of this.figs) if (!g.actor(id).alive) f.pose(f.last, 0, 'out', dt)
