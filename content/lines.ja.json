@@ -1,0 +1,182 @@
+[
+  {
+    "id": "P001.0",
+    "speaker": "P001",
+    "when": "invite",
+    "text": "スタートは任せて。君は合図を。"
+  },
+  {
+    "id": "P001.1",
+    "speaker": "P001",
+    "when": "refuse",
+    "text": "悪い、先約がある。"
+  },
+  {
+    "id": "P001.2",
+    "speaker": "P001",
+    "when": "rescued",
+    "text": "あの八秒、忘れない。"
+  },
+  {
+    "id": "P002.0",
+    "speaker": "P002",
+    "when": "invite",
+    "text": "一緒に拍を数えてくれる？"
+  },
+  {
+    "id": "P002.1",
+    "speaker": "P002",
+    "when": "refuse",
+    "text": "今の組を離れられないの。"
+  },
+  {
+    "id": "P002.2",
+    "speaker": "P002",
+    "when": "rescued",
+    "text": "手を貸してくれて、呼吸が戻った。"
+  },
+  {
+    "id": "P003.0",
+    "speaker": "P003",
+    "when": "invite",
+    "text": "組もう。条件は対等だ。"
+  },
+  {
+    "id": "P003.1",
+    "speaker": "P003",
+    "when": "refuse",
+    "text": "その条件には乗れない。"
+  },
+  {
+    "id": "P003.2",
+    "speaker": "P003",
+    "when": "rescued",
+    "text": "借りができたね。"
+  },
+  {
+    "id": "P004.0",
+    "speaker": "P004",
+    "when": "invite",
+    "text": "端の席、空けておいたよ。"
+  },
+  {
+    "id": "P004.1",
+    "speaker": "P004",
+    "when": "refuse",
+    "text": "あの子と約束したんだ。"
+  },
+  {
+    "id": "P004.2",
+    "speaker": "P004",
+    "when": "rescued",
+    "text": "あそこから戻ってくれたんだね。"
+  },
+  {
+    "id": "P005.0",
+    "speaker": "P005",
+    "when": "invite",
+    "text": "合図を二度確認しよう。"
+  },
+  {
+    "id": "P005.1",
+    "speaker": "P005",
+    "when": "refuse",
+    "text": "まだ確かめたいことがある。"
+  },
+  {
+    "id": "P005.2",
+    "speaker": "P005",
+    "when": "rescued",
+    "text": "君が戻った時刻も覚えている。"
+  },
+  {
+    "id": "P006.0",
+    "speaker": "P006",
+    "when": "invite",
+    "text": "次の主役、やってみる？"
+  },
+  {
+    "id": "P006.1",
+    "speaker": "P006",
+    "when": "refuse",
+    "text": "今回は裏方でいくよ。"
+  },
+  {
+    "id": "P006.2",
+    "speaker": "P006",
+    "when": "rescued",
+    "text": "あの瞬間、撮っておきたかった。"
+  },
+  {
+    "id": "P007.0",
+    "speaker": "P007",
+    "when": "invite",
+    "text": "目盛りは僕が読む。操作を頼む。"
+  },
+  {
+    "id": "P007.1",
+    "speaker": "P007",
+    "when": "refuse",
+    "text": "この端末から離れられない。"
+  },
+  {
+    "id": "P007.2",
+    "speaker": "P007",
+    "when": "rescued",
+    "text": "止まっていた時計が動いたよ。"
+  },
+  {
+    "id": "P008.0",
+    "speaker": "P008",
+    "when": "invite",
+    "text": "隣にいると、少し安心する。"
+  },
+  {
+    "id": "P008.1",
+    "speaker": "P008",
+    "when": "refuse",
+    "text": "一人で考える時間がほしい。"
+  },
+  {
+    "id": "P008.2",
+    "speaker": "P008",
+    "when": "rescued",
+    "text": "あの時の声、今も聞こえる。"
+  },
+  {
+    "id": "P009.0",
+    "speaker": "P009",
+    "when": "invite",
+    "text": "三拍目だ。来るか。"
+  },
+  {
+    "id": "P009.1",
+    "speaker": "P009",
+    "when": "refuse",
+    "text": "今は別に動こう。"
+  },
+  {
+    "id": "P009.2",
+    "speaker": "P009",
+    "when": "rescued",
+    "text": "八秒か。長かったな。"
+  },
+  {
+    "id": "P010.0",
+    "speaker": "P010",
+    "when": "invite",
+    "text": "言葉がずれたら、私が合わせるね。"
+  },
+  {
+    "id": "P010.1",
+    "speaker": "P010",
+    "when": "refuse",
+    "text": "伝えることが残ってるの。"
+  },
+  {
+    "id": "P010.2",
+    "speaker": "P010",
+    "when": "rescued",
+    "text": "ありがとう。今度は私の番。"
+  }
+]

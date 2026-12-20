@@ -1,0 +1,48 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "title",
+      "all",
+      "requires",
+      "description",
+      "after",
+      "check"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "all": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "requires": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^M[0-9]{2}$"
+        }
+      },
+      "description": {
+        "type": "string"
+      },
+      "after": {
+        "type": "string"
+      },
+      "check": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "minItems": 25,
+  "maxItems": 25
+}

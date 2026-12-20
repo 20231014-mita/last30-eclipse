@@ -1,0 +1,9 @@
+{
+  "base": 50,
+  "weight": 0.5,
+  "nearMiss": 10,
+  "rescued": -10,
+  "loss": 8,
+  "call": 50,
+  "yes": 40
+}

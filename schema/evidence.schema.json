@@ -1,0 +1,29 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "location",
+      "label",
+      "requires"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "location": {
+        "type": "string"
+      },
+      "label": {
+        "type": "string"
+      },
+      "requires": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "minItems": 9,
+  "maxItems": 9
+}

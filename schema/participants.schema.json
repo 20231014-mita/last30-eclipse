@@ -1,0 +1,82 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "age",
+      "region",
+      "job",
+      "motive",
+      "secret",
+      "traits",
+      "stats",
+      "axes",
+      "partner",
+      "relation",
+      "shared",
+      "quest"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "age": {
+        "type": "integer"
+      },
+      "region": {
+        "type": "string"
+      },
+      "job": {
+        "type": "string"
+      },
+      "motive": {
+        "type": "string"
+      },
+      "secret": {
+        "type": "string"
+      },
+      "traits": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "stats": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "minItems": 15,
+        "maxItems": 15
+      },
+      "axes": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "partner": {
+        "type": "string"
+      },
+      "relation": {
+        "type": "string"
+      },
+      "shared": {
+        "type": "string"
+      },
+      "quest": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "minItems": 100,
+  "maxItems": 100
+}

@@ -1,0 +1,83 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "title",
+      "seconds",
+      "control",
+      "rank",
+      "check",
+      "fail",
+      "skill",
+      "round",
+      "team",
+      "cpu"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "seconds": {
+        "type": "integer"
+      },
+      "control": {
+        "type": "string"
+      },
+      "rank": {
+        "type": "string"
+      },
+      "check": {
+        "type": "string"
+      },
+      "fail": {
+        "type": "string"
+      },
+      "skill": {
+        "type": "integer"
+      },
+      "round": {
+        "type": "integer"
+      },
+      "team": {
+        "type": "string"
+      },
+      "cpu": {
+        "type": "object",
+        "required": [
+          "success",
+          "delayMs",
+          "status"
+        ],
+        "properties": {
+          "success": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "delayMs": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false
+  },
+  "minItems": 31,
+  "maxItems": 31
+}

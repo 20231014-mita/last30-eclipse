@@ -1,0 +1,44 @@
+{
+  "type": "object",
+  "required": [
+    "seed",
+    "roster",
+    "stages",
+    "counts",
+    "endings",
+    "stepMs"
+  ],
+  "properties": {
+    "seed": {
+      "type": "integer"
+    },
+    "roster": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "counts": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "endings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "stepMs": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": false
+}

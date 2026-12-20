@@ -1,0 +1,60 @@
+{
+  "type": "object",
+  "required": [
+    "T0",
+    "C0",
+    "historyWeight",
+    "historyLength",
+    "offset",
+    "sealed",
+    "rescueMs"
+  ],
+  "properties": {
+    "T0": {
+      "type": "integer"
+    },
+    "C0": {
+      "type": "integer"
+    },
+    "historyWeight": {
+      "type": "integer"
+    },
+    "historyLength": {
+      "type": "integer"
+    },
+    "offset": {
+      "type": "object",
+      "required": [
+        "rescue",
+        "share",
+        "ally",
+        "extra"
+      ],
+      "properties": {
+        "rescue": {
+          "type": "integer"
+        },
+        "share": {
+          "type": "integer"
+        },
+        "ally": {
+          "type": "integer"
+        },
+        "extra": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "sealed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rescueMs": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": false
+}

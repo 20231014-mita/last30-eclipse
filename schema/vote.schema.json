@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "required": [
+    "base",
+    "weight",
+    "nearMiss",
+    "rescued",
+    "loss",
+    "call",
+    "yes"
+  ],
+  "properties": {
+    "base": {
+      "type": "integer"
+    },
+    "weight": {
+      "type": "number"
+    },
+    "nearMiss": {
+      "type": "integer"
+    },
+    "rescued": {
+      "type": "integer"
+    },
+    "loss": {
+      "type": "integer"
+    },
+    "call": {
+      "type": "integer"
+    },
+    "yes": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "E01",
+    "location": "3F",
+    "label": "空のロッカー",
+    "requires": ""
+  },
+  {
+    "id": "E02",
+    "location": "B2",
+    "label": "優勝者名簿",
+    "requires": ""
+  },
+  {
+    "id": "E03",
+    "location": "B2",
+    "label": "創設写真",
+    "requires": ""
+  },
+  {
+    "id": "E04",
+    "location": "5F",
+    "label": "二重通信",
+    "requires": ""
+  },
+  {
+    "id": "E05",
+    "location": "B3",
+    "label": "予測記録",
+    "requires": ""
+  },
+  {
+    "id": "E06",
+    "location": "B1",
+    "label": "移送票",
+    "requires": ""
+  },
+  {
+    "id": "E07",
+    "location": "2F",
+    "label": "経歴照合",
+    "requires": ""
+  },
+  {
+    "id": "E08",
+    "location": "B2",
+    "label": "第零回記録",
+    "requires": "M11"
+  },
+  {
+    "id": "E09",
+    "location": "B4",
+    "label": "同意書",
+    "requires": "M14"
+  }
+]

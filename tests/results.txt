@@ -1,0 +1,6 @@
+vote n=12, T= 40 19 /1000
+vote n=12, T= 55 537 /1000
+vote n=12, T= 70 995 /1000
+proxy, 1000 runs / round-boundary restore, outcomes {'OUT': 852, 'M01': 79, 'M04': 62, 'M08': 7}
+PASS schemas, data, flags, prediction visibility, proxy
+PASS save example, flags dictionary, pilot acceptance IDs

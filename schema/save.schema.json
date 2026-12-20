@@ -1,0 +1,64 @@
+{
+  "type": "object",
+  "required": [
+    "version",
+    "run",
+    "tick",
+    "rng",
+    "phase",
+    "scene",
+    "actors",
+    "inputs",
+    "choices",
+    "votes",
+    "events",
+    "rescueRemaining"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "run": {
+      "type": "string"
+    },
+    "tick": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rng": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "phase": {
+      "type": "string"
+    },
+    "scene": {
+      "type": "object"
+    },
+    "actors": {
+      "type": "array",
+      "items": {}
+    },
+    "inputs": {
+      "type": "array",
+      "items": {}
+    },
+    "choices": {
+      "type": "array",
+      "items": {}
+    },
+    "votes": {
+      "type": "array",
+      "items": {}
+    },
+    "events": {
+      "type": "array",
+      "items": {}
+    },
+    "rescueRemaining": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}

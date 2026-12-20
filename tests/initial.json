@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "run": "demo",
+  "tick": 0,
+  "rng": 4100,
+  "phase": "start",
+  "scene": {},
+  "actors": [],
+  "inputs": [],
+  "choices": [],
+  "votes": [],
+  "events": [],
+  "rescueRemaining": 0
+}

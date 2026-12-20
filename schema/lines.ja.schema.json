@@ -1,0 +1,29 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "speaker",
+      "when",
+      "text"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "speaker": {
+        "type": "string"
+      },
+      "when": {
+        "type": "string"
+      },
+      "text": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "minItems": 30,
+  "maxItems": 30
+}

@@ -1,0 +1,10 @@
+{
+  "initial": 40,
+  "rescue": 20,
+  "joint": 15,
+  "promise": 15,
+  "secret": 10,
+  "breakPromise": -20,
+  "betray": -35,
+  "sign": 80
+}

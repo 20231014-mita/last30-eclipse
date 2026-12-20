@@ -1,0 +1,182 @@
+[
+  {
+    "id": "P001.0",
+    "speaker": "P001",
+    "when": "invite",
+    "text": "I’ll start. You call the beat."
+  },
+  {
+    "id": "P001.1",
+    "speaker": "P001",
+    "when": "refuse",
+    "text": "Sorry, I gave my word."
+  },
+  {
+    "id": "P001.2",
+    "speaker": "P001",
+    "when": "rescued",
+    "text": "I won’t forget those eight seconds."
+  },
+  {
+    "id": "P002.0",
+    "speaker": "P002",
+    "when": "invite",
+    "text": "Will you count the beats with me?"
+  },
+  {
+    "id": "P002.1",
+    "speaker": "P002",
+    "when": "refuse",
+    "text": "I can’t leave my group."
+  },
+  {
+    "id": "P002.2",
+    "speaker": "P002",
+    "when": "rescued",
+    "text": "You helped me catch my breath."
+  },
+  {
+    "id": "P003.0",
+    "speaker": "P003",
+    "when": "invite",
+    "text": "Partners, on equal terms."
+  },
+  {
+    "id": "P003.1",
+    "speaker": "P003",
+    "when": "refuse",
+    "text": "I can’t accept those terms."
+  },
+  {
+    "id": "P003.2",
+    "speaker": "P003",
+    "when": "rescued",
+    "text": "I owe you one."
+  },
+  {
+    "id": "P004.0",
+    "speaker": "P004",
+    "when": "invite",
+    "text": "I saved you a spot at the end."
+  },
+  {
+    "id": "P004.1",
+    "speaker": "P004",
+    "when": "refuse",
+    "text": "I promised her already."
+  },
+  {
+    "id": "P004.2",
+    "speaker": "P004",
+    "when": "rescued",
+    "text": "You came all the way back."
+  },
+  {
+    "id": "P005.0",
+    "speaker": "P005",
+    "when": "invite",
+    "text": "Let’s double-check the signal."
+  },
+  {
+    "id": "P005.1",
+    "speaker": "P005",
+    "when": "refuse",
+    "text": "I have more to check."
+  },
+  {
+    "id": "P005.2",
+    "speaker": "P005",
+    "when": "rescued",
+    "text": "I remember when you came back."
+  },
+  {
+    "id": "P006.0",
+    "speaker": "P006",
+    "when": "invite",
+    "text": "Want the lead this time?"
+  },
+  {
+    "id": "P006.1",
+    "speaker": "P006",
+    "when": "refuse",
+    "text": "I’ll stay backstage this time."
+  },
+  {
+    "id": "P006.2",
+    "speaker": "P006",
+    "when": "rescued",
+    "text": "I wish I had that on camera."
+  },
+  {
+    "id": "P007.0",
+    "speaker": "P007",
+    "when": "invite",
+    "text": "I’ll read the scale. You steer."
+  },
+  {
+    "id": "P007.1",
+    "speaker": "P007",
+    "when": "refuse",
+    "text": "I need to stay by this terminal."
+  },
+  {
+    "id": "P007.2",
+    "speaker": "P007",
+    "when": "rescued",
+    "text": "The clock started moving again."
+  },
+  {
+    "id": "P008.0",
+    "speaker": "P008",
+    "when": "invite",
+    "text": "I feel calmer beside you."
+  },
+  {
+    "id": "P008.1",
+    "speaker": "P008",
+    "when": "refuse",
+    "text": "I need a moment alone."
+  },
+  {
+    "id": "P008.2",
+    "speaker": "P008",
+    "when": "rescued",
+    "text": "I can still hear your voice."
+  },
+  {
+    "id": "P009.0",
+    "speaker": "P009",
+    "when": "invite",
+    "text": "Third beat. Coming?"
+  },
+  {
+    "id": "P009.1",
+    "speaker": "P009",
+    "when": "refuse",
+    "text": "We should split up for now."
+  },
+  {
+    "id": "P009.2",
+    "speaker": "P009",
+    "when": "rescued",
+    "text": "Eight seconds. That felt long."
+  },
+  {
+    "id": "P010.0",
+    "speaker": "P010",
+    "when": "invite",
+    "text": "I’ll help if our words drift apart."
+  },
+  {
+    "id": "P010.1",
+    "speaker": "P010",
+    "when": "refuse",
+    "text": "I still have a message to deliver."
+  },
+  {
+    "id": "P010.2",
+    "speaker": "P010",
+    "when": "rescued",
+    "text": "Thank you. My turn next."
+  }
+]

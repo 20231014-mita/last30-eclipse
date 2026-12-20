@@ -1,0 +1,18 @@
+{
+  "T0": 40,
+  "C0": 50,
+  "historyWeight": 8,
+  "historyLength": 3,
+  "offset": {
+    "rescue": -6,
+    "share": 4,
+    "ally": -2,
+    "extra": 0
+  },
+  "sealed": [
+    "share",
+    "ally",
+    "extra"
+  ],
+  "rescueMs": 8000
+}

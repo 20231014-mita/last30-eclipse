@@ -1,0 +1,40 @@
+{
+  "type": "object",
+  "required": [
+    "initial",
+    "rescue",
+    "joint",
+    "promise",
+    "secret",
+    "breakPromise",
+    "betray",
+    "sign"
+  ],
+  "properties": {
+    "initial": {
+      "type": "integer"
+    },
+    "rescue": {
+      "type": "integer"
+    },
+    "joint": {
+      "type": "integer"
+    },
+    "promise": {
+      "type": "integer"
+    },
+    "secret": {
+      "type": "integer"
+    },
+    "breakPromise": {
+      "type": "integer"
+    },
+    "betray": {
+      "type": "integer"
+    },
+    "sign": {
+      "type": "integer"
+    }
+  },
+  "additionalProperties": false
+}
