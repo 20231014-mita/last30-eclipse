@@ -91,7 +91,7 @@ export class App {
         <button id="mWipe">${F.wipeMain}</button>
       </div>
       <div class="hist">${F.mainHist}：${mHist.length ? Object.entries(mCounts).map(([k, v]) => `${k}×${v}`).join('　') : t.noHistory}</div>
-      <div class="hist">${t.history}：${hist.length ? Object.entries(counts).map(([k, v]) => `${k}×${v}`).join('　') : t.noHistory}${resc.length ? `<br>${t.rescueRate(resc.filter(h => h.rescue).length, resc.length)}` : ''}${surveys.length ? `　${t.surveyCount(surveys.length)}` : ''}</div>
+      <div class="hist" id="pHist">${t.history}：${hist.length ? Object.entries(counts).map(([k, v]) => `${k}×${v}`).join('　') : t.noHistory}${resc.length ? `<br>${t.rescueRate(resc.filter(h => h.rescue).length, resc.length)}` : ''}${surveys.length ? `　${t.surveyCount(surveys.length)}` : ''}</div>
       ${__DEBUG__ ? `<div class="dbg">DEBUG BUILD（製品ビルドには含まれない）
         <label>seed <input id="dSeed" type="number" value="${PILOT.seed}"></label>
         <label><input type="checkbox" id="dTop"> playerTop（全競技首位）</label>

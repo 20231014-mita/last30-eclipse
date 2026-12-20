@@ -147,7 +147,7 @@ async function runL36(page, untilFn, maxMs = 200000) {
       await page.check('#sv input[name=reason][value=help]'); await page.check('#sv input[name=read][value=yes]'); await page.check('#sv input[name=reveal][value=no]')
       await page.fill('#sv textarea[name=comment]', 'e2e'); await shot(page, 'dbg-survey')
       await page.locator('#sSave').click(); await page.waitForSelector('#tNew')
-      results.titleHistory = await page.locator('.hist').innerText()
+      results.titleHistory = await page.locator('#pHist').innerText()
       assert(results.titleHistory.includes('救助を選んだ周 1/2') && results.titleHistory.includes('アンケート 1件'), results.titleHistory)
       assert.deepEqual(reqs.slice(nReq), [], 'アンケート保存で外部要求なし')
       // 実機計測の保存（短縮2秒。実測は60秒）
@@ -171,9 +171,9 @@ async function runL36(page, untilFn, maxMs = 200000) {
       const page = await ctx.newPage()
       const errors = []; page.on('pageerror', e => errors.push(String(e)))
       await page.goto('http://localhost:4173/'); await page.waitForSelector('#tNew')
-      await page.locator('#tLang').tap(); await page.waitForSelector('#tNew'); await sleep(300)
-      assert((await page.locator('#tNew').innerText()).includes('New'), '英語へ切替')
-      await page.reload(); await page.waitForSelector('#tNew'); assert((await page.locator('#tNew').innerText()).includes('New'), '再起動後も英語')
+      await page.locator('#tLang').tap()
+      await page.waitForFunction(() => document.getElementById('tNew')?.innerText.includes('Pilot 1'), null, { timeout: 5000 }) // 英語へ切替
+      await page.reload(); await page.waitForFunction(() => document.getElementById('tNew')?.innerText.includes('Pilot 1'), null, { timeout: 5000 }) // 再起動後も英語
       await shot(page, 'mobile-title-en')
       await page.locator('#tNew').tap(); await until(page, s => s && s.aw === 'letter')
       await shot(page, 'mobile-intro')

@@ -32,12 +32,12 @@ export const FT = {
     teamOf: (k: number) => `班${k + 1}`, controls: '操作', time: '残り時間', floor: '現在地', evidence: '資料', none: 'なし', companion: '同行者', promises: '約束',
     exploreTitle: (d: number) => `${d}日目の夜　自由時間`, cost: (s: number) => (s ? `${s >= 60 ? s / 60 + '分' : s + '秒'}` : ''),
     up: (f: string) => `上の階へ：${f}`, down: (f: string) => `下の階へ：${f}`, look: (e: string) => `調べる：${e}`, joint: (n: string) => `共同調査に誘う：${n}`, promise: (n: string) => `明日の約束をする：${n}`,
-    secret: (n: string) => `秘密を打ち明ける：${n}`, sign: (n: string) => `連名で署名する：${n}`,
+    secret: (n: string) => `秘密を打ち明ける：${n}`, betray: (n: string) => `密告する：${n}`, sign: (n: string) => `連名で署名する：${n}`,
     acts: {
       query: '経歴照合の結果を職員に問いただす', rumor: '食堂の噂を聞く', verify: '噂を目撃者に確かめる', mediate: '広場の言い争いを仲裁する', staffexit: '職員用扉から外へ出る',
       lost: '倉庫の落とし物を届ける', consult: '当直職員の相談を聞く', map: '設備室で非常通路の地図を探す', minutes: '名簿と写真を照らして議事録を読む', zero: '第零回の記録と写真を照合する',
       replay: '予測記録を再生する', persona: '人格記録を照合する', 'exit:alone': '非常通路から一人で出る', 'exit:partner': '同行者と非常通路から出る', room031: '031の部屋に入る',
-      stop031: '031の装置を止める', ledger: '移送の台帳を開く', return: '031を連れて地上へ戻る', mask: '主催者室の扉を叩く', end: '今夜はここまでにする',
+      passage: '非常通路を通る（B1⇄B4）', stop031: '031の装置を止める', ledger: '移送の台帳を開く', return: '031を連れて地上へ戻る', mask: '主催者室の扉を叩く', end: '今夜はここまでにする',
     } as Record<string, string>,
     morningQ: '朝。昨夜の約束の相手が待っている。', keep: (n: string) => `約束を果たす：${n}`, brk: (n: string) => `約束を破る：${n}`, go: '競技へ向かう',
     extraQ: (n: string) => `${n} が、予測記録に自分の名前があるか見せてほしいと言っている。見せるか。`, extraYes: '見せる', extraNo: '見せない',
@@ -65,12 +65,12 @@ export const FT = {
     teamOf: (k: number) => `Team ${k + 1}`, controls: 'Controls', time: 'Time left', floor: 'Location', evidence: 'Evidence', none: 'none', companion: 'Companion', promises: 'Promises',
     exploreTitle: (d: number) => `Night of day ${d} — free time`, cost: (s: number) => (s ? `${s >= 60 ? s / 60 + ' min' : s + ' s'}` : ''),
     up: (f: string) => `Go up: ${f}`, down: (f: string) => `Go down: ${f}`, look: (e: string) => `Examine: ${e}`, joint: (n: string) => `Investigate with ${n}`, promise: (n: string) => `Promise ${n} for tomorrow`,
-    secret: (n: string) => `Share a secret with ${n}`, sign: (n: string) => `Co-sign with ${n}`,
+    secret: (n: string) => `Share a secret with ${n}`, betray: (n: string) => `Denounce ${n}`, sign: (n: string) => `Co-sign with ${n}`,
     acts: {
       query: 'Press the staff about the background check', rumor: 'Listen to the dining-hall rumors', verify: 'Check the rumor with the witness', mediate: 'Mediate the argument in the plaza', staffexit: 'Leave through the staff door',
       lost: 'Return the lost item in storage', consult: 'Hear out the night staffer', map: 'Search the utility room for the passage map', minutes: 'Read the minutes against the roster and photo', zero: 'Match the Round Zero record to the photo',
       replay: 'Replay the prediction record', persona: 'Match the persona records', 'exit:alone': 'Take the emergency passage alone', 'exit:partner': 'Take the passage with your companion', room031: 'Enter room 031',
-      stop031: 'Shut down 031’s device', ledger: 'Open the transfer ledger', return: 'Bring 031 back above ground', mask: 'Knock on the organizer’s door', end: 'Call it a night',
+      passage: 'Take the emergency passage (B1⇄B4)', stop031: 'Shut down 031’s device', ledger: 'Open the transfer ledger', return: 'Bring 031 back above ground', mask: 'Knock on the organizer’s door', end: 'Call it a night',
     } as Record<string, string>,
     morningQ: 'Morning. The person you made a promise to is waiting.', keep: (n: string) => `Keep the promise: ${n}`, brk: (n: string) => `Break the promise: ${n}`, go: 'Head to the game',
     extraQ: (n: string) => `${n} asks whether their name appears in the prediction record. Show them?`, extraYes: 'Show', extraNo: 'Don’t show',
@@ -452,6 +452,7 @@ export class FullUI {
     if (a === 'promise') return t.promise(this.plain(arg)) + c
     if (a === 'secret') return t.secret(this.plain(arg)) + c
     if (a === 'sign') return t.sign(this.plain(arg)) + c
+    if (a === 'betray') return t.betray(this.plain(arg)) + c
     return (t.acts[v] ?? v) + c
   }
   commit(k: string, v: string | boolean) {

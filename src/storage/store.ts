@@ -147,11 +147,16 @@ export class Store {
     if (Array.isArray(o.bench)) { const l = await this.benches(); for (const b of o.bench) if (b && typeof b.at === 'string' && typeof b.n === 'number' && !l.some(x => x.at === b.at && x.n === b.n)) l.push(b); await this.kv.set(K.bench, JSON.stringify(l)) }
     if (Array.isArray(o.survey)) { const l = await this.surveys(); for (const r of o.survey) if (r && typeof r.run === 'string' && !l.some(x => x.run === r.run)) l.push(r); await this.kv.set(K.survey, JSON.stringify(l)) }
     if (mn) {
-      const h = await this.history('main'); for (const r of mn.history ?? []) if (r && typeof r.run === 'string' && !h.some(m => m.run === r.run)) h.push(r); await this.kv.set(M.hist, JSON.stringify(h))
-      const un = await this.unlocks(); for (const u of mn.unlocks ?? []) if (/^M\d\d$/.test(u) && !un.includes(u)) un.push(u); un.sort(); await this.kv.set(M.unlocks, JSON.stringify(un))
-      const cx = await this.codex(), ic = mn.codex ?? {}
+      // 変化があるときだけ書く（空の本編を含む控えで本編の領域を作らない）
+      const h = await this.history('main'), h0 = h.length
+      for (const r of mn.history ?? []) if (r && typeof r.run === 'string' && !h.some(m => m.run === r.run)) h.push(r)
+      if (h.length !== h0) await this.kv.set(M.hist, JSON.stringify(h))
+      const un = await this.unlocks(), u0 = un.length
+      for (const u of mn.unlocks ?? []) if (/^M\d\d$/.test(u) && !un.includes(u)) un.push(u)
+      if (un.length !== u0) { un.sort(); await this.kv.set(M.unlocks, JSON.stringify(un)) }
+      const cx = await this.codex(), ic = mn.codex ?? {}, c0 = JSON.stringify(cx)
       for (const f of ['met', 'comps', 'ach', 'endings'] as const) for (const v of Array.isArray(ic[f]) ? ic[f] : []) if (typeof v === 'string' && !cx[f].includes(v)) cx[f].push(v)
-      await this.kv.set(M.codex, JSON.stringify(cx))
+      if (JSON.stringify(cx) !== c0) await this.kv.set(M.codex, JSON.stringify(cx))
       if (mn.save) await this.kv.set(M.cur, mn.save)
       if (mn.prev) await this.kv.set(M.prev, mn.prev)
     }

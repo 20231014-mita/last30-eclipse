@@ -11,7 +11,8 @@
     "test": "vitest run",
     "sim": "vitest run tests/unit/sim1000.test.ts",
     "verify": "python3 tests/verify.py && TZ=Asia/Tokyo node tests/progress.cjs",
-    "e2e": "node tests/e2e/play.cjs"
+    "e2e": "node tests/e2e/play.cjs",
+    "e2e:main": "node tests/e2e/main.cjs"
   },
   "dependencies": {
     "three": "0.187.0"

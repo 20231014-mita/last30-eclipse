@@ -57,7 +57,7 @@ export class FullGame {
         si: -1, schedule, infiltrators, slot: -1, stage: null, flags: {}, hist: [], preds: {}, profile: { job: null, weak: null, boosts: [] }, pstats: Array(15).fill(50),
         grown: [], jointPairs: [], secretPairs: [], promises: [], companion: null, inviter: null, fallen: null, rescued: false,
         ex: null, floorsVisited: [], secretsFound: [], ach: [], playerOut: false, spectate: false, outcome: null, vote: null, lastResult: null, teams: null,
-        pending: null, compsSeen: [], wonExtra: false, autoRng: (seed ^ 0x2f6b3c1d) >>> 0,
+        pending: null, compsSeen: [], wonExtra: false, autoRng: (Math.imul(seed, 0x9e3779b1) ^ 0x2f6b3c1d) >>> 0, // 試験用。LCGの初回値は近い種で似るため攪拌
       },
       actors, inputs: [], choices: [], votes: [], events: [], rescueRemaining: 0,
     }
@@ -609,14 +609,19 @@ export class FullGame {
       }
     }
     if (f === '2F') { look('E07', 120000); add('query', 60000, this.has('E07')); add('rumor', 60000, day === 2 && !sc.rumor); add('verify', 60000, sc.rumor === 'heard') }
-    if (f === '1F') { add('staffexit', 0, this.has('staffHelp')); add('mediate', 60000, day === 2 && !sc.mediated) }
-    if (f === 'B1') { add('lost', 60000, day === 1 && !sc.staffMet); add('consult', 120000, day >= 2 && !!sc.staffMet && !this.has('staffHelp')); add('map', 120000, !this.has('map')); look('E06') }
+    if (f === '1F') {
+      add('staffexit', 0, this.has('staffHelp')); add('mediate', 60000, day === 2 && !sc.mediated)
+      // 決勝前夜の密告（TRUST.betray の本人側の行動。F46）。対象は現役の全員（この時点で決勝進出者）
+      if (day === 3) for (const id of this.cpus()) add('betray:' + id, 60000, !(sc.betrayed ?? []).includes(id))
+    }
+    if (f === 'B1') { add('passage', 60000, this.has('map')); add('lost', 60000, day === 1 && !sc.staffMet); add('consult', 120000, day >= 2 && !!sc.staffMet && !this.has('staffHelp')); add('map', 120000, !this.has('map')); look('E06') }
     if (f === 'B2') { look('E02'); look('E03'); add('minutes', 180000, this.has('E02') && this.has('E03')); look('E08', 60000, sc.unlocks.includes('M11')); add('zero', 60000, this.has('E03') && this.has('E08')) }
     if (f === '5F') look('E04')
     if (f === 'B3') { look('E05'); add('replay', 60000, this.has('E05') && !!sc.preds.extra?.answered); add('persona', 60000, this.has('E05') && this.has('E07') && this.has('E09')) }
     if (f === 'B4') {
+      add('passage', 60000, this.has('map')) // 非常通路で B1 へ戻る（F47）
       add('exit:alone', 0, this.has('map'))
-      add('exit:partner', 0, this.has('map') && !!sc.companion && this.actor(sc.companion).alive)
+      add('exit:partner', 0, this.has('map') && !!sc.companion && this.actor(sc.companion).alive && !ex.partnerRefused) // 断られたらその夜は出さない
       const canRoom = this.has('E01') && this.has('E04') && this.has('after5')
       add('room031', 60000, canRoom && !ex.room031)
       if (ex.room031) { look('E09', 60000, sc.unlocks.includes('M14')); add('stop031', 60000, this.has('E05') && this.has('E09')); add('ledger', 60000, this.has('E04') && this.has('E06') && this.has('E08')); add('return', 60000, true) }
@@ -660,6 +665,8 @@ export class FullGame {
         } else this.ev('say', { who: arg, when: 'refuse' })
         break
       }
+      case 'passage': { const to = ex.floor === 'B1' ? 'B4' : 'B1'; ex.floor = to; ex.room031 = false; this.visit(to); if (to === 'B4') this.secret('passage'); break }
+      case 'betray': (sc.betrayed ??= []).push(arg); this.addTrust(arg, PLAYER, TRUST.betray); this.ev('betray', { who: arg }); this.note(tx('投票所で、相手の秘密を名指しで告げた。', 'At the ballot room you named their secret out loud.'), { who: arg }); break
       case 'promise': sc.promises.push({ with: arg, day: ex.day, state: 'open' }); ex.promisedToday = true; this.ev('promise', { who: arg }); break
       case 'secret': sc.secretPairs.push(pk); this.addTrust(arg, PLAYER, TRUST.secret); this.addTrust(PLAYER, arg, TRUST.secret); this.ev('secretShared', { who: arg }); break
       case 'sign': sc.flags.signed = true; sc.signedWith = arg; this.ev('signed', { who: arg }); break
@@ -679,7 +686,7 @@ export class FullGame {
         if (arg === 'alone') { sc.flags.alone = true; return this.offer(['M06'], 'explore') }
         const c = sc.companion, t = this.trust(c, PLAYER)
         if (t >= 70) { sc.flags.partner70 = true; sc.flags.consent = true; this.ev('say', { who: c, when: 'invite' }); return this.offer(['M07'], 'explore') }
-        this.ev('say', { who: c, when: 'refuse' }); this.note(tx('同行者は首を横に振った。', 'Your companion shakes their head.'))
+        ex.partnerRefused = true; this.ev('say', { who: c, when: 'refuse' }); this.note(tx('同行者は首を横に振った。', 'Your companion shakes their head.'))
         break
       }
       case 'room031': ex.room031 = true; this.secret('room031'); this.note(tx('031の部屋。空のロッカーと同じ番号の札が壁に掛かっている。', 'Room 031. A tag with the same number as the empty locker hangs on the wall.')); break
@@ -741,7 +748,8 @@ export class FullGame {
   static cellCenter(c: number) { return { x: (c % L30_N) * L30_CELL + L30_CELL / 2, z: Math.floor(c / L30_N) * L30_CELL + L30_CELL / 2 } }
   private enterFinal() {
     const fin = this.order()
-    if (this.playerActive()) this.sc.flags.isolated = fin.filter(id => id !== PLAYER).every(id => this.trust(id, PLAYER) < 30)
+    const others = fin.filter(id => id !== PLAYER)
+    if (this.playerActive()) this.sc.flags.isolated = others.length > 0 && others.every(id => this.trust(id, PLAYER) < 30)
   }
   private startL30() {
     this.enterFinal()
