@@ -142,9 +142,27 @@ async function runL36(page, untilFn, maxMs = 200000) {
       assert(!text.includes('返還'), 'M08では記録返還を表示しない'); await shot(page, 'dbg-ending-M08')
       results.offlineNewRequests = reqs.slice(nReq)
       assert.deepEqual(results.offlineNewRequests, [], '切断後の外部要求なし')
-      // 試作の記録（履歴）
-      await page.locator('#dEnd').click(); await page.waitForSelector('#tNew')
+      // R18 アンケート（任意・端末内のみ）→ タイトルへ
+      await page.locator('#dSurvey').click(); await page.waitForSelector('#sv')
+      await page.check('#sv input[name=reason][value=help]'); await page.check('#sv input[name=read][value=yes]'); await page.check('#sv input[name=reveal][value=no]')
+      await page.fill('#sv textarea[name=comment]', 'e2e'); await shot(page, 'dbg-survey')
+      await page.locator('#sSave').click(); await page.waitForSelector('#tNew')
       results.titleHistory = await page.locator('.hist').innerText()
+      assert(results.titleHistory.includes('救助を選んだ周 1/2') && results.titleHistory.includes('アンケート 1件'), results.titleHistory)
+      assert.deepEqual(reqs.slice(nReq), [], 'アンケート保存で外部要求なし')
+      // 実機計測の保存（短縮2秒。実測は60秒）
+      await ctx.setOffline(false)
+      await page.goto('http://localhost:4174/?benchSec=2'); await page.waitForSelector('#tNew')
+      await page.fill('#dDev', 'e2e-headless'); await page.click('#dBAll')
+      await page.waitForFunction(() => Array.isArray(window.__bench) && window.__bench.length === 2, null, { timeout: 30000 }); await page.waitForSelector('#tNew')
+      results.benchRows = await page.locator('#title .bench tr').count(); assert.equal(results.benchRows, 2)
+      await shot(page, 'dbg-bench')
+      const dl = page.waitForEvent('download'); await page.click('#tExp'); const file = await (await dl).path()
+      const bk = JSON.parse(fs.readFileSync(file, 'utf8'))
+      assert.equal(bk.bench.length, 2); assert.equal(bk.survey.length, 1); assert.equal(bk.history.length, 2)
+      fs.writeFileSync(path.join(ROOT, 'test-results/e2e-backup.json'), JSON.stringify(bk))
+      results.dbNames = (await page.evaluate(() => indexedDB.databases())).map(d => d.name)
+      assert.deepEqual(results.dbNames, ['last30-eclipse-test'], '試験版は製品版と別DB')
       await ctx.close()
     }
     // ── C: 製品ビルド・スマホ相当（タッチ）──

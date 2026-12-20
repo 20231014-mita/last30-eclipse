@@ -2,7 +2,7 @@
  "pcL36": {
   "phase": "L36.result",
   "aw": "ack",
-  "ms": 172210,
+  "ms": 172290,
   "done": false,
   "z": 150000,
   "alive": true,
@@ -12,7 +12,11 @@
  "pcErrors": [],
  "pcExternalRequests": [],
  "offlineNewRequests": [],
- "titleHistory": "試作の記録：M04×1　M08×1",
+ "titleHistory": "試作の記録：M04×1　M08×1\n救助を選んだ周 1/2　アンケート 1件",
+ "benchRows": 2,
+ "dbNames": [
+  "last30-eclipse-test"
+ ],
  "mobileErrors": [],
  "ok": true
 }

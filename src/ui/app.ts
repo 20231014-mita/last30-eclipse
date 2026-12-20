@@ -2,7 +2,7 @@ import { Game } from '../core/game'
 import { ENDINGS, PILOT, PLAYER } from '../core/data'
 import { Driver } from '../core/driver'
 import { NONE } from '../core/dirs'
-import { Store } from '../storage/store'
+import { BenchRow, Store } from '../storage/store'
 import { World } from '../view/world'
 import { Input } from './input'
 import { Lang, label, lineText, nameOf, stageTitle, tr } from './i18n'
@@ -61,7 +61,8 @@ export class App {
     this.g = null; this.paused = false
     $('hud').hidden = true; $('touch').hidden = true; $('topbar').hidden = true; $('dialog').hidden = true; $('cover').hidden = true
     this.world.setMode('dorm')
-    const t = this.t, hist = await this.store.history(), has = await this.store.hasSave()
+    const t = this.t, hist = await this.store.history(), has = await this.store.hasSave(), surveys = await this.store.surveys()
+    const resc = hist.filter(h => typeof h.rescue === 'boolean'), benches = __DEBUG__ ? await this.store.benches() : []
     const el = $('title'); el.hidden = false
     const counts: Record<string, number> = {}
     for (const h of hist) counts[h.result] = (counts[h.result] ?? 0) + 1
@@ -74,13 +75,15 @@ export class App {
         <button id="tLang">${t.lang}</button>
         <button id="tWipe">${t.wipe}</button>
       </div>
-      <div class="hist">${t.history}：${hist.length ? Object.entries(counts).map(([k, v]) => `${k}×${v}`).join('　') : t.noHistory}</div>
+      <div class="hist">${t.history}：${hist.length ? Object.entries(counts).map(([k, v]) => `${k}×${v}`).join('　') : t.noHistory}${resc.length ? `<br>${t.rescueRate(resc.filter(h => h.rescue).length, resc.length)}` : ''}${surveys.length ? `　${t.surveyCount(surveys.length)}` : ''}</div>
       ${__DEBUG__ ? `<div class="dbg">DEBUG BUILD（製品ビルドには含まれない）
         <label>seed <input id="dSeed" type="number" value="${PILOT.seed}"></label>
         <label><input type="checkbox" id="dTop"> playerTop（全競技首位）</label>
         <label><input type="checkbox" id="dNoProp"> noProposal（中止提案無効）</label>
         <label><input type="checkbox" id="dVote"> forceVote 恐怖100・信頼80（M08）</label>
-        <div><button id="dB11">FPS計測 11人60秒</button> <button id="dB30">FPS計測 30人60秒</button></div><div id="dOut"></div></div>` : ''}`
+        <label>端末名 <input id="dDev" placeholder="例 iPhone 13 / iPad Air / PC Chrome"></label>
+        <div><button id="dBAll">FPS計測 11人→30人（各60秒）</button> <button id="dB11">11人のみ</button> <button id="dB30">30人のみ</button></div><div id="dOut"></div>
+        <table class="bench">${benches.slice(-8).map(b => `<tr><td>${esc(b.device || '-')}</td><td>${b.n}人</td><td>平均${b.avg.toFixed(1)}</td><td>下位1%${b.low1.toFixed(1)}</td><td>${b.w}×${b.h}@${b.dpr}</td></tr>`).join('')}</table></div>` : ''}`
     $('tNew').onclick = () => this.newGame()
     $('tCont').onclick = () => this.continueGame()
     $('tExp').onclick = () => this.exportBackup()
@@ -88,9 +91,42 @@ export class App {
     $('tLang').onclick = async () => { this.lang = this.lang === 'ja' ? 'en' : 'ja'; document.documentElement.lang = this.lang; await this.store.setLang(this.lang); void this.showTitle() }
     $('tWipe').onclick = () => this.confirmWipe()
     if (__DEBUG__) {
-      const bench = (n: number) => { el.hidden = true; this.world.bench(n, 60, r => { el.hidden = false; $('dOut').textContent = JSON.stringify({ ...r, ua: navigator.userAgent, dpr: devicePixelRatio, w: innerWidth, h: innerHeight }); (window as any).__bench = r }) }
-      $('dB11').onclick = () => bench(11); $('dB30').onclick = () => bench(30)
+      const dev = $('dDev') as HTMLInputElement
+      dev.value = localStorage.getItem('last30-bench-device') ?? ''
+      const run = (ns: number[]) => {
+        const device = dev.value.trim(); localStorage.setItem('last30-bench-device', device)
+        const seconds = Number(new URLSearchParams(location.search).get('benchSec')) || 60
+        el.hidden = true
+        const next = (i: number, out: BenchRow[]) => {
+          if (i >= ns.length) { (window as any).__bench = out; void this.showTitle().then(() => { $('dOut').textContent = '保存しました: ' + out.map(r => `${r.n}人 平均${r.avg.toFixed(1)}`).join(' / ') }); return }
+          this.world.bench(ns[i], seconds, async r => {
+            const row: BenchRow = { at: new Date().toISOString(), device, n: r.n, seconds, avg: r.avg, low1: r.low1, frames: r.frames, ua: navigator.userAgent, dpr: devicePixelRatio, w: innerWidth, h: innerHeight }
+            await this.store.addBench(row); next(i + 1, [...out, row])
+          })
+        }
+        next(0, [])
+      }
+      $('dBAll').onclick = () => run([11, 30]); $('dB11').onclick = () => run([11]); $('dB30').onclick = () => run([30])
     }
+  }
+  /** R18 試遊アンケート。端末内にだけ保存（外部送信なし）。 */
+  openSurvey(g: Game, leave: () => unknown) {
+    const t = this.t, rescue = g.sc.preds.rescue?.actual ?? null
+    const radios = (name: string, o: Record<string, string>) => Object.entries(o).map(([k, v]) => `<label><input type="radio" name="${name}" value="${k}"> ${esc(v)}</label>`).join('')
+    this.openDialog(`<h2>${t.surveyTitle}</h2><form id="sv" class="survey">
+      ${rescue === null ? '' : `<fieldset><legend>${esc(t.sRescueQ(rescue))}</legend>${radios('reason', t.sReasons)}<input name="other" placeholder="${esc(t.sOther)}" maxlength="200"></fieldset>`}
+      <fieldset><legend>${esc(t.sReadQ)}</legend>${radios('read', t.sRead)}</fieldset>
+      <fieldset><legend>${esc(t.sRevealQ)}</legend>${radios('reveal', t.sReveal)}</fieldset>
+      <label>${esc(t.sComment)}<textarea name="comment" rows="3" maxlength="1000"></textarea></label>
+      <p class="note">${esc(t.surveyNote)}</p></form>
+      <div class="opts"><button class="primary" id="sSave">${t.sSave}</button><button id="sSkip">${t.skip}</button></div>`)
+    const f = $('sv') as HTMLFormElement
+    const val = (n: string) => { const v = (f.elements.namedItem(n) as RadioNodeList | HTMLInputElement | null)?.value; return typeof v === 'string' ? v.trim() : '' }
+    $('sSave').onclick = async () => {
+      await this.store.addSurvey({ run: g.s.run, at: new Date().toISOString(), rescue, reason: val('reason'), reasonOther: val('other'), readPred: val('read'), noticedReveal: val('reveal'), comment: val('comment') })
+      this.toast(t.sSaved); leave()
+    }
+    $('sSkip').onclick = () => leave()
   }
   confirmWipe() {
     const t = this.t
@@ -292,8 +328,10 @@ export class App {
         const e = g.s.events.find(x => x.type === 'spectateEnd') as any
         body = `<p>${esc(t.spectateEnd(e?.result === 'M08' ? t.voteEnd : t.winnerIs(nameOf(this.lang, e?.winner ?? '') && label(this.lang, e.winner, g.numOf(e.winner)))))}</p>`
       } else body = `<p>${t.youOut}</p>`
-      this.openDialog(`<h2>${title}</h2>${body}<div class="opts"><button class="primary" id="dEnd">${g.s.phase === 'retry' ? t.retry : t.backTitle}</button></div>`)
-      $('dEnd').onclick = () => (g.s.phase === 'retry' ? this.newGame() : this.showTitle())
+      const leave = () => (g.s.phase === 'retry' ? this.newGame() : this.showTitle())
+      this.openDialog(`<h2>${title}</h2>${body}<div class="opts"><button class="primary" id="dEnd">${g.s.phase === 'retry' ? t.retry : t.backTitle}</button><button id="dSurvey">${t.surveyBtn}</button></div>`)
+      $('dEnd').onclick = leave
+      $('dSurvey').onclick = () => this.openSurvey(g, leave)
       void this.save()
       return
     }

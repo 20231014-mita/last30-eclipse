@@ -45,3 +45,25 @@ describe('09 端末保存と控え', () => {
     expect(JSON.stringify([...kv.m])).toBe(snap)
   })
 })
+
+describe('10 実機計測と試遊記録（端末内のみ）', () => {
+  it('救助の選択を履歴に記録し、計測とアンケートを控えに含めて復元', async () => {
+    const a = new Store(new MemKV())
+    const g = fresh(4100, { playerTop: true, noProposal: true })
+    new Bot(4100, { letter: false, rescue: true, ending: 'M01' } as any).play(g)
+    await a.saveGame(g)
+    const h = await a.history()
+    expect(h).toHaveLength(1); expect(typeof h[0].rescue).toBe('boolean')
+    expect(h[0].rescue).toBe(g.sc.preds.rescue!.actual)
+    await a.addBench({ at: 't1', device: 'PC', n: 11, seconds: 60, avg: 59.8, low1: 50, frames: 3588, ua: 'x', dpr: 1, w: 800, h: 600 })
+    await a.addSurvey({ run: g.s.run, at: 't', rescue: true, reason: 'help', reasonOther: '', readPred: 'yes', noticedReveal: 'no', comment: '' })
+    await a.addSurvey({ run: g.s.run, at: 't2', rescue: true, reason: 'gain', reasonOther: '', readPred: 'yes', noticedReveal: 'no', comment: '' })
+    expect(await a.surveys()).toHaveLength(1) // 答え直しは上書き
+    const b = new Store(new MemKV())
+    expect((await b.importAll(await a.exportAll())).ok).toBe(true)
+    expect(await b.benches()).toHaveLength(1)
+    expect((await b.surveys())[0].reason).toBe('gain')
+    expect((await b.importAll(await a.exportAll())).ok).toBe(true) // 重複しない
+    expect(await b.benches()).toHaveLength(1); expect(await b.surveys()).toHaveLength(1)
+  })
+})

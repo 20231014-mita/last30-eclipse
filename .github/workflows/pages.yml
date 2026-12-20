@@ -25,6 +25,8 @@ jobs:
       - run: npm ci
       - run: npx vitest run tests/unit/core.test.ts tests/unit/save.test.ts tests/unit/store.test.ts
       - run: npm run build
+      # 実機計測（工程10）用の試験版を /test/ に置く。製品版とは別の IndexedDB を使う。
+      - run: npm run build:debug && cp -r dist-debug dist/test
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

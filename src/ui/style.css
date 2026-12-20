@@ -58,3 +58,8 @@ button:disabled{opacity:.35;cursor:default}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--white);color:var(--black);padding:8px 16px;border-radius:3px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9;max-width:92vw}
 #toast.on{opacity:1}
 @media (max-width:640px){#hud .time{font-size:22px}#subs p{font-size:15px}}
+#title .bench{font-size:12px;border-collapse:collapse}#title .bench td{padding:0 .4em;border-bottom:1px solid #333}
+#dialog .survey{display:grid;gap:.6em;text-align:left;max-height:60vh;overflow:auto}
+#dialog .survey fieldset{border:1px solid #444;display:grid;gap:.25em;padding:.4em .6em}
+#dialog .survey input[type=text],#dialog .survey input:not([type]),#dialog .survey textarea{width:100%;box-sizing:border-box;font:inherit;background:#111;color:inherit;border:1px solid #555}
+#dialog .survey .note{font-size:12px;color:var(--silver)}
