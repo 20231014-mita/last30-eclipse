@@ -22,5 +22,10 @@
 <div id="toast" aria-live="assertive"></div>
 <input id="fileIn" type="file" accept=".json,application/json" hidden>
 <script type="module" src="./src/main.ts"></script>
+<script>
+// 読込に失敗したとき黒い画面のまま止めず、原因を表示する（未ビルドのファイルが配信された場合など）
+setTimeout(function(){ if (window.__app) return; var t=document.getElementById('title'); if(!t) return;
+  t.innerHTML='<h1>LAST 30 / ECLIPSE</h1><p style="max-width:34em;line-height:1.7;padding:0 1em">ゲームを読み込めませんでした。ビルド前のファイルが配信されている可能性があります（npm run build の dist/ を配信してください）。<br>The game failed to load. The server may be serving unbuilt source files; deploy the dist/ folder from npm run build.</p>'; }, 4000)
+</script>
 </body>
 </html>

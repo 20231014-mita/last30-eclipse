@@ -25,6 +25,8 @@
 | 正本の検査 | `npm run verify`（`tests/verify.py` と進捗表の参照試験。後者は `TZ=Asia/Tokyo`） |
 | ブラウザ試験 | `npm run build && npm run build:debug && npm run e2e`（画面写真は `tests/e2e/shots/`、結果は `tests/e2e/result.json`） |
 
+**GitHub Pages で公開する場合**: `.github/workflows/pages.yml` がビルドして `dist/` を配信します。リポジトリの Settings → Pages → Source を「GitHub Actions」にしてください。「Deploy from a branch」のままだと未ビルドの `index.html` と `.ts` が配信され、黒い画面（または読込失敗の表示）になります。
+
 `dist/` は静的ファイルだけなので、任意の静的サーバーで配信できます（`npx vite preview`）。**本番公開はしていません**。試作の検証URLを作る場合も本番と分離してください。
 
 ## 操作
